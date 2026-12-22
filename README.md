@@ -96,8 +96,8 @@ Resposta (mesmo formato do endpoint blocking, mesmo saldo semeado):
 
 **Onde está:** `wallet/reactive/ReactiveWalletController.java` — reusa o
 `WalletService` (mesma leitura do `InMemoryStore`), só embrulhada em
-`Mono.fromSupplier(...)`. Comentário no controller explica blocking vs.
-non-blocking e quando WebFlux vale a pena.
+`Mono.fromSupplier(...)`. Blocking vs. non-blocking e quando WebFlux vale a
+pena estão no pitch de 30s, mais abaixo.
 
 **Decisão de arquitetura (MVC + WebFlux no mesmo app):** adicionei a
 dependência `spring-boot-starter-webflux` ao lado do `spring-boot-starter-webmvc`
