@@ -9,8 +9,8 @@ RUN mvn -B -q -e -DskipTests dependency:go-offline
 COPY src /project/src
 RUN mvn -B -q -DskipTests package
 
-# eclipse-temurin:21-jre
-FROM eclipse-temurin@sha256:0b99b3376fbb50dbf9c0af8535fdd5b8eb0d3fdfc8b1e4967f383b6919f6901a
+# eclipse-temurin:21.0.13.1_2-jre
+FROM eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
 
 WORKDIR /work
 
