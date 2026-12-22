@@ -1,5 +1,5 @@
-# maven:3.9.8-eclipse-temurin-21
-FROM maven@sha256:de18e4e51396ad9266f76669779ed6d6b49fbb0f45ed6f39169d87378d548d7d AS build
+# maven:3.9.16-eclipse-temurin-21
+FROM maven@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 AS build
 
 WORKDIR /project
 
