@@ -36,30 +36,31 @@ senha: demo123
 
 ## Como apontar o Vue para esta API
 
-O client HTTP do Vue (`src/shared/http/client.ts`) chama sempre um caminho
-relativo `/api/v1/...`; hoje o MSW intercepta isso em dev. Para testar contra
-esta API real, duas opções simples (nenhuma delas está aplicada no repo do
-Vue — são passos manuais para a demo):
+O client HTTP do Vue (`src/shared/http/client.ts`) chama um caminho relativo
+`/api/v1/...`, a menos que `VITE_API_BASE_URL` esteja definida (a regra fica em
+`src/shared/http/apiConfig.ts`); em dev, o MSW intercepta essas chamadas. Para
+testar contra esta API real, duas opções simples (a A é um passo manual no
+repo do Vue; a B só usa variáveis que o Vue já lê):
 
 **Opção A — proxy do Vite (recomendada, não mexe no client HTTP):**
-adicionar em `vite.config.ts` do projeto Vue:
+acrescentar a rota da API ao `server.proxy` que o `vite.config.ts` do projeto
+Vue já tem:
 
 ```ts
 server: {
   proxy: {
+    // ...rotas que já estão lá
     '/api/v1': 'http://localhost:8080',
   },
 },
 ```
 
-e comentar a chamada `await worker.start(...)` em `src/main.ts` (ou simplesmente
-não rodar em modo `DEV` com MSW ativo).
+e subir o Vue com o MSW desligado: `VITE_ENABLE_MSW=false npm run dev`.
 
-**Opção B — desligar o MSW e usar CORS direto:** comentar o bloco
-`if (import.meta.env.DEV) { ... worker.start ... }` em `main.ts` e trocar a
-constante `BASE` de `shared/http/client.ts` para uma URL absoluta
-(`http://localhost:8080/api/v1`, futuramente via `VITE_API_BASE_URL`). O CORS
-desta API já libera qualquer origem `http://localhost:*`.
+**Opção B — desligar o MSW e usar CORS direto:** subir o Vue com
+`VITE_API_BASE_URL=http://localhost:8080/api/v1 npm run dev`. Com essa
+variável definida, o client chama a URL absoluta e o MSW fica desligado, sem
+mudar código. O CORS desta API já libera qualquer origem `http://localhost:*`.
 
 ## Endpoints implementados
 
