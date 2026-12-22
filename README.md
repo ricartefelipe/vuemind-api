@@ -7,10 +7,10 @@ banco/mensageria/cloud ainda.
 
 ## Stack
 
-- Java 21 + Spring Boot 3.3 (Web, Security, WebFlux só para o endpoint reativo de demo)
+- Java 21 + Spring Boot 4.0 (Web, Security, WebFlux só para o endpoint reativo de demo)
 - Sem banco: `InMemoryStore` (listas + `AtomicLong` + `ConcurrentHashMap`)
 - Sem JWT real: token opaco fixo (`mock-jwt-demo`), igual ao mock MSW do front
-- Testes: MockMvc (`spring-boot-starter-test`) + `WebTestClient` para o endpoint reativo
+- Testes: MockMvc (`spring-boot-starter-webmvc-test`) + `WebTestClient` (`spring-boot-starter-webflux-test`) para o endpoint reativo
 
 ## Como rodar
 
@@ -100,7 +100,7 @@ Resposta (mesmo formato do endpoint blocking, mesmo saldo semeado):
 non-blocking e quando WebFlux vale a pena.
 
 **Decisão de arquitetura (MVC + WebFlux no mesmo app):** adicionei a
-dependência `spring-boot-starter-webflux` ao lado do `spring-boot-starter-web`
+dependência `spring-boot-starter-webflux` ao lado do `spring-boot-starter-webmvc`
 já existente — **Opção A** do problema (controller reativo no mesmo app, path
 separado), não perfil/módulo separado. Funciona sem conflito de porta/servidor
 porque o Spring Boot decide o tipo de web app pelo classpath: havendo Servlet
@@ -127,7 +127,7 @@ de `SecurityContext`.
 **Se o objetivo fosse non-blocking de ponta a ponta** (não é o caso aqui): trocar
 `InMemoryStore`/JDBC por R2DBC, subir o app com
 `spring.main.web-application-type=reactive` (Netty) e remover o
-`spring-boot-starter-web` — mudança maior, fora do escopo desta demo.
+`spring-boot-starter-webmvc` — mudança maior, fora do escopo desta demo.
 
 ## Estrutura
 
