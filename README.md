@@ -2,7 +2,8 @@
 
 Backend Spring Boot da carteira digital de estudo **VueMind Wallet**. Implementa
 o contrato em `docs/contracts/vuemind-wallet-openapi.yaml` (repositório
-`vuemind`) com dados em memória — skeleton propositalmente mínimo, sem
+`vuemind`), menos o `GET /transfers/pix/qr-payload`, ainda não implementado,
+com dados em memória — skeleton propositalmente mínimo, sem
 banco/mensageria/cloud ainda.
 
 ## Stack
