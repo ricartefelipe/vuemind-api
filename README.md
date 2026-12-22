@@ -139,6 +139,8 @@ auth/          login
 wallet/        saldo e extrato
 beneficiaries/ CRUD de favorecidos
 transfers/     PIX (regra de negócio + idempotência)
+notifications/ notificações (listar e marcar como lidas)
+onboarding/    progresso do onboarding
 ```
 
 ## O que dizer na entrevista (60s)
