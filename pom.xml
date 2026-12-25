@@ -7,13 +7,13 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.9</version>
+    <version>4.0.11</version>
     <relativePath/>
   </parent>
 
   <groupId>dev.vuemind</groupId>
   <artifactId>vuemind-api</artifactId>
-  <version>0.4.1</version>
+  <version>0.4.2</version>
   <name>vuemind-api</name>
   <description>
     Backend Spring Boot da carteira digital VueMind Wallet. Implementa o

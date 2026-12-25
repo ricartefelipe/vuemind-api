@@ -2,15 +2,16 @@
 
 Backend Spring Boot da carteira digital de estudo **VueMind Wallet**. Implementa
 o contrato em `docs/contracts/vuemind-wallet-openapi.yaml` (repositório
-`vuemind`) com dados em memória — skeleton propositalmente mínimo, sem
+`vuemind`), menos o `GET /transfers/pix/qr-payload`, ainda não implementado,
+com dados em memória — skeleton propositalmente mínimo, sem
 banco/mensageria/cloud ainda.
 
 ## Stack
 
-- Java 21 + Spring Boot 3.3 (Web, Security, WebFlux só para o endpoint reativo de demo)
+- Java 21 + Spring Boot 4.0 (Web, Security, WebFlux só para o endpoint reativo de demo)
 - Sem banco: `InMemoryStore` (listas + `AtomicLong` + `ConcurrentHashMap`)
 - Sem JWT real: token opaco fixo (`mock-jwt-demo`), igual ao mock MSW do front
-- Testes: MockMvc (`spring-boot-starter-test`) + `WebTestClient` para o endpoint reativo
+- Testes: MockMvc (`spring-boot-starter-webmvc-test`) + `WebTestClient` (`spring-boot-starter-webflux-test`) para o endpoint reativo
 
 ## Como rodar
 
@@ -36,30 +37,31 @@ senha: demo123
 
 ## Como apontar o Vue para esta API
 
-O client HTTP do Vue (`src/shared/http/client.ts`) chama sempre um caminho
-relativo `/api/v1/...`; hoje o MSW intercepta isso em dev. Para testar contra
-esta API real, duas opções simples (nenhuma delas está aplicada no repo do
-Vue — são passos manuais para a demo):
+O client HTTP do Vue (`src/shared/http/client.ts`) chama um caminho relativo
+`/api/v1/...`, a menos que `VITE_API_BASE_URL` esteja definida (a regra fica em
+`src/shared/http/apiConfig.ts`); em dev, o MSW intercepta essas chamadas. Para
+testar contra esta API real, duas opções simples (a A é um passo manual no
+repo do Vue; a B só usa variáveis que o Vue já lê):
 
 **Opção A — proxy do Vite (recomendada, não mexe no client HTTP):**
-adicionar em `vite.config.ts` do projeto Vue:
+acrescentar a rota da API ao `server.proxy` que o `vite.config.ts` do projeto
+Vue já tem:
 
 ```ts
 server: {
   proxy: {
+    // ...rotas que já estão lá
     '/api/v1': 'http://localhost:8080',
   },
 },
 ```
 
-e comentar a chamada `await worker.start(...)` em `src/main.ts` (ou simplesmente
-não rodar em modo `DEV` com MSW ativo).
+e subir o Vue com o MSW desligado: `VITE_ENABLE_MSW=false npm run dev`.
 
-**Opção B — desligar o MSW e usar CORS direto:** comentar o bloco
-`if (import.meta.env.DEV) { ... worker.start ... }` em `main.ts` e trocar a
-constante `BASE` de `shared/http/client.ts` para uma URL absoluta
-(`http://localhost:8080/api/v1`, futuramente via `VITE_API_BASE_URL`). O CORS
-desta API já libera qualquer origem `http://localhost:*`.
+**Opção B — desligar o MSW e usar CORS direto:** subir o Vue com
+`VITE_API_BASE_URL=http://localhost:8080/api/v1 npm run dev`. Com essa
+variável definida, o client chama a URL absoluta e o MSW fica desligado, sem
+mudar código. O CORS desta API já libera qualquer origem `http://localhost:*`.
 
 ## Endpoints implementados
 
@@ -96,11 +98,11 @@ Resposta (mesmo formato do endpoint blocking, mesmo saldo semeado):
 
 **Onde está:** `wallet/reactive/ReactiveWalletController.java` — reusa o
 `WalletService` (mesma leitura do `InMemoryStore`), só embrulhada em
-`Mono.fromSupplier(...)`. Comentário no controller explica blocking vs.
-non-blocking e quando WebFlux vale a pena.
+`Mono.fromSupplier(...)`. Blocking vs. non-blocking e quando WebFlux vale a
+pena estão no pitch de 30s, mais abaixo.
 
 **Decisão de arquitetura (MVC + WebFlux no mesmo app):** adicionei a
-dependência `spring-boot-starter-webflux` ao lado do `spring-boot-starter-web`
+dependência `spring-boot-starter-webflux` ao lado do `spring-boot-starter-webmvc`
 já existente — **Opção A** do problema (controller reativo no mesmo app, path
 separado), não perfil/módulo separado. Funciona sem conflito de porta/servidor
 porque o Spring Boot decide o tipo de web app pelo classpath: havendo Servlet
@@ -127,7 +129,7 @@ de `SecurityContext`.
 **Se o objetivo fosse non-blocking de ponta a ponta** (não é o caso aqui): trocar
 `InMemoryStore`/JDBC por R2DBC, subir o app com
 `spring.main.web-application-type=reactive` (Netty) e remover o
-`spring-boot-starter-web` — mudança maior, fora do escopo desta demo.
+`spring-boot-starter-webmvc` — mudança maior, fora do escopo desta demo.
 
 ## Estrutura
 
@@ -139,6 +141,8 @@ auth/          login
 wallet/        saldo e extrato
 beneficiaries/ CRUD de favorecidos
 transfers/     PIX (regra de negócio + idempotência)
+notifications/ notificações (listar e marcar como lidas)
+onboarding/    progresso do onboarding
 ```
 
 ## O que dizer na entrevista (60s)
